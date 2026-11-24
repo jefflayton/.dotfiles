@@ -1,10 +1,11 @@
 -- rex_open: open files in nvim in a new tab of a session picked in the palette.
--- Run by rex-open.sh ("Rex Open.app"). Type a name that matches no session to create one.
+-- Run by rex-open.sh ("Rex Open.app", "Rex DuckDB.app"). Type a name that matches no session to create one.
+-- nvim_cmd is an Ex command nvim runs after opening the files (Rex DuckDB passes DuckQuery).
 
 rex.action{
   name  = "rex_open",
   title = "Open Files in Session",
-  args  = { files = "array", cwd = "string" },
+  args  = { files = "array", cwd = "string", nvim_cmd = "string?" },
   run   = function(ctx, args)
     local tab = args.files[1]:gsub("/$", ""):match("[^/]+$")
     local default = args.cwd:match("[^/]+$") or "home"
@@ -26,7 +27,9 @@ rex.action{
       error(detail or reason, 0)
     end
 
-    local command = { "nvim", "--" }
+    local command = { "nvim" }
+    if args.nvim_cmd then table.insert(command, "+" .. args.nvim_cmd) end
+    table.insert(command, "--")
     for _, f in ipairs(args.files) do table.insert(command, f) end
     local layout = rex.layout.block{
       flavor  = "com.superlogical.terminal.shell",

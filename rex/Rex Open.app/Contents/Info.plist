@@ -27,6 +27,8 @@
 	<string>droplet</string>
 	<key>CFBundleIconName</key>
 	<string>droplet</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.dotfiles.rex-open</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

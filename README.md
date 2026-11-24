@@ -41,7 +41,7 @@ Untested shortcut for steps 2–3:
 | find undeclared Homebrew packages | `mise bootstrap packages prune --manager brew --dry-run` |
 | see what differs | `mise dot status`, `mise dot diff`, `mise bootstrap status` |
 | add an alias for both shells | `fish/dot-config/fish/aliases.fish`; nu picks it up on its next start |
-| change **Rex Open** (open files from Finder in a Rex nvim tab) | edit `rex/dot-config/rex/rex-open.sh`. Only if the `rex-open.js` stub changes: `osacompile -l JavaScript -o ~/.dotfiles/rex/Rex\ Open.app ~/.config/rex/rex-open.js` and commit the app; `~/Applications` links to it |
+| change **Rex Open** / **Rex DuckDB** (open files from Finder in a Rex nvim tab; DuckDB also runs `:DuckQuery`) | edit `rex/dot-config/rex/rex-open.sh`. Only if the `rex-open.js` stub changes: `rex/build-apps.sh` and commit both apps; `~/Applications` links to them. `rex/csv-default.sh` makes Rex DuckDB the .csv app again after Excel takes it |
 
 ## Shells
 
