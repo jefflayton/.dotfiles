@@ -33,9 +33,43 @@ local sql_formatter = utils.tool_decider({
 	{ tools = { "sqlfluff" } },
 })
 
+-- Bottom-up so earlier hunks' line numbers stay valid
+local function format_hunks(bufnr)
+	local hunks = require("gitsigns").get_hunks(bufnr) or {}
+	for i = #hunks, 1, -1 do
+		local h = hunks[i]
+		if h.type ~= "delete" then
+			local last = h.added.start + h.added.count - 1
+			require("conform").format({
+				bufnr = bufnr,
+				range = { start = { h.added.start, 0 }, ["end"] = { last, 0 } },
+				timeout_ms = 500,
+				lsp_format = "fallback",
+			})
+		end
+	end
+end
+
+local function detected_indent_args(bufnr)
+	for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)) do
+		if line:match("^\t") then
+			return { "--use-tabs" }
+		end
+		local ws = line:match("^( +)[^%s*]")
+		if ws and #ws >= 2 then
+			return { "--indent-width=" .. #ws }
+		end
+	end
+	return {}
+end
+
 require("conform").setup({
 	format_on_save = function(bufnr)
 		if vim.b[bufnr].disable_autoformat or vim.g.disable_autoformat then
+			return
+		end
+		if vim.g.format_changed_lines_only then
+			format_hunks(bufnr)
 			return
 		end
 		return { timeout_ms = 500, lsp_format = "fallback" }
@@ -43,6 +77,7 @@ require("conform").setup({
 	formatters_by_ft = {
 		c = { "clang-format" },
 		css = js_formatter,
+		go = { "goimports", "gofmt" },
 		html = js_formatter,
 		javascript = js_formatter,
 		javascriptreact = js_formatter,
@@ -67,6 +102,15 @@ require("conform").setup({
 		zig = { "zigfmt" },
 	},
 	formatters = {
+		deno_fmt = {
+			append_args = function(_, ctx)
+				local args = vim.deepcopy(vim.g.deno_fmt_args or {})
+				if vim.g.format_changed_lines_only then
+					vim.list_extend(args, detected_indent_args(ctx.buf))
+				end
+				return args
+			end,
+		},
 		["clang-format"] = {
 			args = { "-assume-filename", "$FILENAME", "--style", "{BasedOnStyle: llvm, IndentWidth: 4}" },
 		},

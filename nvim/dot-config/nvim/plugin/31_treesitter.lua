@@ -8,6 +8,10 @@ local languages = {
     "css",
     "dockerfile",
     "fish",
+    "go",
+    "gomod",
+    "gosum",
+    "gowork",
     "html",
     "http",
     "javascript",
@@ -49,6 +53,7 @@ for _, lang in ipairs(languages) do
         table.insert(filetypes, ft)
     end
 end
+table.insert(filetypes, "yaml.docker-compose")
 local ts_start = function(ev)
     pcall(vim.treesitter.start, ev.buf)
 end
@@ -60,7 +65,11 @@ vim.api.nvim_create_autocmd("FileType", {
 require("nvim-ts-autotag").setup()
 
 vim.filetype.add({
-    pattern = { [".*/%.jjdescription"] = "gitcommit" },
+    pattern = {
+        [".*/%.jjdescription"] = "gitcommit",
+        ["compose.*%.ya?ml"] = "yaml.docker-compose",
+        ["docker%-compose.*%.ya?ml"] = "yaml.docker-compose",
+    },
 })
 
 require("vim.treesitter.query").add_predicate("is-mise?", function(_, _, bufnr, _)

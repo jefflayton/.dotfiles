@@ -216,6 +216,17 @@ dap.configurations.zig = {
 	},
 }
 
+-- Go
+dap.adapters.delve = {
+	type = "server",
+	port = "${port}",
+	executable = { command = "dlv", args = { "dap", "-l", "127.0.0.1:${port}" } },
+}
+dap.configurations.go = {
+	{ name = "Debug package", type = "delve", request = "launch", program = "${fileDirname}" },
+	{ name = "Debug test", type = "delve", request = "launch", mode = "test", program = "${fileDirname}" },
+}
+
 -- OCaml
 dap.adapters.earlybird = {
 	type = "executable",
