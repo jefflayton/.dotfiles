@@ -1,5 +1,7 @@
 rex.bind("cmd+shift+,>cmd+shift+,", "client.config.reload")
 
+rex.bind("ctrl+`", "client.quick_terminal.toggle")
+
 -- Pane Focus
 rex.bind("cmd+shift+h", "focus_pane", { direction = "left" })
 rex.bind("cmd+shift+j", "focus_pane", { direction = "down" })
