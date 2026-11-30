@@ -1,4 +1,4 @@
--- My open PRs across all repos: nvim + octo.nvim in a floating pane.
+-- Open PRs (gh-dash, sections per org) in a floating pane.
 -- cmd+shift+o opens it, or focuses it if already open (hide with cmd+shift+m).
 
 local function prs_layer()
@@ -16,7 +16,7 @@ end
 
 rex.action{
   name  = "prs",
-  title = "My Pull Requests",
+  title = "Pull Requests",
   run   = function(ctx, args)
     local layer = prs_layer()
     if layer ~= nil then
@@ -25,7 +25,7 @@ rex.action{
     end
     local node = rex.layout.block{
       flavor  = "com.superlogical.terminal.shell",
-      options = { command = { "/bin/sh", "-c", "nvim '+Octo search is:pr is:open author:@me'" } },
+      options = { command = { "/bin/sh", "-c", "gh dash" } },
     }
     node.block.label = "prs"
     local _, err = rex.session.new_layer{ bounds = { 0.05, 0.05, 0.9, 0.9 }, focus = true, layout = node }

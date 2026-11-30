@@ -10,8 +10,10 @@ dotfiles.root = "~/.dotfiles"
 [bootstrap]
 dotfile_groups = [
   "bat",
+  "btop",
   "delta",
   "fish",
+  "gh-dash",
   "ghostty",
   "git",
   "godot",
@@ -38,6 +40,11 @@ root = "bat/dot-config/bat"
 target = "~/.config/bat"
 mode = "symlink"
 
+[dotfile_groups.btop]
+root = "btop/dot-config/btop"
+target = "~/.config/btop"
+mode = "symlink"
+
 [dotfile_groups.delta]
 root = "delta/dot-config/delta"
 target = "~/.config/delta"
@@ -46,6 +53,11 @@ mode = "symlink"
 [dotfile_groups.fish]
 root = "fish/dot-config/fish"
 target = "~/.config/fish"
+mode = "symlink"
+
+[dotfile_groups.gh-dash]
+root = "gh-dash/dot-config/gh-dash"
+target = "~/.config/gh-dash"
 mode = "symlink"
 
 [dotfile_groups.ghostty]
@@ -141,6 +153,7 @@ manifest = "git"
 "brew:neovim" = "latest"
 "brew:supabase/tap/supabase" = "latest"
 "brew:postgresql@15" = "latest"
+"brew:btop" = "latest"
 "brew-cask:amethyst" = "latest"
 
 # --- Login shell ------------------------------------------------------------

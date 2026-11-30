@@ -83,3 +83,5 @@ rex.action{
 }
 
 rex.bind("cmd+e", "files")
+
+return { focused_dir = focused_dir }

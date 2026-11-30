@@ -4,6 +4,7 @@ require("files")
 require("floats")
 require("prs")
 require("open")
+require("center")
 -- Machine-only files in local/ (gitignored): every *.lua there loads, in name order.
 local dir = os.getenv("HOME") .. "/.config/rex/local"
 local r = rex.exec({ "find", dir, "-maxdepth", "1", "-name", "*.lua" })
