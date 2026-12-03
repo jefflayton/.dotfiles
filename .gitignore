@@ -9,7 +9,7 @@ rex/dot-config/rex/local/
 # Fish config
 # Ignore generated/plugin files by default
 fish/dot-config/fish/completions/
-fish/dot-config/fish/conf.d/
+fish/dot-config/fish/conf.d/*
 fish/dot-config/fish/functions/
 fish/dot-config/fish/themes/
 fish/dot-config/fish/fish_variables
@@ -17,6 +17,7 @@ fish/dot-config/fish/fish_variables
 # Allow hand-written config
 !fish/dot-config/fish/config.fish
 !fish/dot-config/fish/fish_plugins
+!fish/dot-config/fish/conf.d/mise-activate.fish
 !fish/dot-config/fish/functions/jp.fish
 !fish/dot-config/fish/functions/jc.fish
 !fish/dot-config/fish/functions/gwl.fish
