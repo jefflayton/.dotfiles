@@ -34,3 +34,46 @@ rex.action{
 }
 
 rex.bind("cmd+shift+o", "prs")
+
+-- pr_open: type org/repo#123 or paste a PR URL, gh dash opens filtered to that PR (any state) in a float.
+-- gh dash has no PR argument, so this runs it on a temp config whose only PR section is a search
+-- (the exact number ranks first, but the search is fuzzy, so a few neighbours may follow).
+local PR_SCRIPT = [[
+cfg=$(mktemp -t gh-dash) || exit 1
+awk -v f="$1" '/^prSections:/{print "prSections:\n  - title: PR\n    filters: \"" f "\""; skip=1; next} /^[A-Za-z]/{skip=0} !skip' \
+  "${XDG_CONFIG_HOME:-$HOME/.config}/gh-dash/config.yml" > "$cfg"
+gh dash --config "$cfg"
+rm -f "$cfg"
+]]
+
+rex.action{
+  name  = "pr_open",
+  title = "Open PR in GH Dash",
+  run   = function(ctx, args)
+    local text, why = rex.ui.input{
+      title = "Open PR",
+      placeholder = "org/repo#123 or PR URL",
+      confirm = "Open",
+    }
+    if text == nil then
+      if why == "cancelled" or why == "timeout" then return end
+      error(why, 0)
+    end
+    local repo, num = text:match("^%s*([%w_.-]+/[%w_.-]+)#(%d+)%s*$")
+    if not repo then repo, num = text:match("^%s*https?://[%w.-]+/([%w_.-]+/[%w_.-]+)/pull/(%d+)") end
+    if not repo then error("expected org/repo#123 or a PR URL, got: " .. text, 0) end
+
+    local node = rex.layout.block{
+      flavor  = "com.superlogical.terminal.shell",
+      options = { command = { "/bin/sh", "-c", PR_SCRIPT, "sh", ("repo:%s is:pr %s"):format(repo, num) } },
+    }
+    node.block.label = "pr " .. repo .. "#" .. num
+    local r, err = rex.session.new_layer{ bounds = { 0.05, 0.05, 0.9, 0.9 }, focus = true, layout = node }
+    if err ~= nil then error(err, 0) end
+    -- The input dialog hands focus back to the old pane as it closes; reassert once it has.
+    rex.exec({ "sleep", "0.2" })
+    rex.session.set_layer_state{ layer_id = r.layer_id, state = "normal", focus = true }
+  end,
+}
+
+rex.bind("cmd+shift+p", "pr_open")
