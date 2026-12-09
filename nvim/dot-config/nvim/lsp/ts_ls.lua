@@ -48,7 +48,12 @@
 
 ---@type vim.lsp.Config
 return {
-  init_options = { hostInfo = 'neovim' },
+  init_options = {
+    hostInfo = 'neovim',
+    tsserver = {
+      fallbackPath = vim.fn.expand('~/.local/share/mise/installs/npm-typescript/6/node_modules/typescript/lib'),
+    },
+  },
   cmd = function(dispatchers, config)
     local cmd = 'typescript-language-server'
     if (config or {}).root_dir then

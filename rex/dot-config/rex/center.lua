@@ -174,4 +174,4 @@ rex.action({
 	end,
 })
 
-rex.bind("cmd+shift+c", "center_toggle")
+rex.bind("cmd+shift+d", "center_toggle")

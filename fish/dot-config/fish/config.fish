@@ -58,6 +58,18 @@ __cached_init zoxide zoxide init fish
 __cached_init omp oh-my-posh init fish --config "$HOME/.config/ohmyposh/config.json"
 set -gx POSH_SESSION_ID (uuidgen | string lower)
 
+# omp 32 treats a trailing `\` as a syntax error instead of a line continuation
+functions -q _omp_enter_key_handler; and begin
+    functions -c _omp_enter_key_handler __omp_enter_orig
+    function _omp_enter_key_handler
+        if string match -qr '(?<!\\\\)(\\\\\\\\)*\\\\$' -- (commandline --current-buffer | string collect)
+            commandline -i \n
+        else
+            __omp_enter_orig
+        end
+    end
+end
+
 # Android Studio
 set -gx ANDROID_HOME "$HOME/Library/Android/sdk"
 fish_add_path -U "$ANDROID_HOME/emulator"

@@ -72,6 +72,6 @@ yazi = "latest"
 opencode = { version = "latest", allow_builds = ["@opencode/cli"] }
 oh-my-posh = "latest"
 nushell = "latest"
-"npm:typescript" = "7.0.2"
+"npm:typescript" = ["7.0.2", "6.0.3"]
 stylua = "2.6.0"
 "github:docker/docker-language-server" = "latest"
