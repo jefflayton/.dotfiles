@@ -139,6 +139,7 @@ manifest = "git"
 [dotfiles]
 "~/.claude/statusline.sh" = { source = "~/.dotfiles/claude/dot-claude/statusline.sh", mode = "symlink" }
 "~/.claude/themes" = { source = "~/.dotfiles/claude/dot-claude/themes", mode = "symlink" }
+"~/.claude/.ponytail-band" = { source = "~/.dotfiles/claude/dot-claude/ponytail-band", mode = "symlink" } # hides the ponytail band
 "~/.claude/settings.json/shared" = { source = "~/.dotfiles/claude/settings.json", merge = true }
 # Both built from rex/dot-config/rex/rex-open.js (rebuild command in README).
 "~/Applications/Rex Open.app" = { source = "~/.dotfiles/rex/Rex Open.app", mode = "symlink" }

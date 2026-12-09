@@ -11,9 +11,6 @@ set -gx RIPGREP_CONFIG_PATH "$HOME/.config/ripgrep/.ripgreprc"
 # bat, used by delta
 set --export BAT_CONFIG_DIR "$HOME/.config/bat"
 
-# Rust
-source "$HOME/.cargo/env.fish"
-
 # Added by OrbStack: command-line tools and integration
 # This won't be added again if you remove it.
 source ~/.orbstack/shell/init2.fish 2>/dev/null || :
@@ -60,7 +57,8 @@ set -gx POSH_SESSION_ID (uuidgen | string lower)
 
 # omp 32 treats a trailing `\` as a syntax error instead of a line continuation
 functions -q _omp_enter_key_handler; and begin
-    functions -c _omp_enter_key_handler __omp_enter_orig
+    # keep the first copy so re-sourcing this file doesn't fail (or wrap the wrapper)
+    functions -q __omp_enter_orig; or functions -c _omp_enter_key_handler __omp_enter_orig
     function _omp_enter_key_handler
         if string match -qr '(?<!\\\\)(\\\\\\\\)*\\\\$' -- (commandline --current-buffer | string collect)
             commandline -i \n
