@@ -7,11 +7,10 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
-require("markview").setup({
-	experimental = { check_rtp = false },
-	preview = { enable = false, enable_hybrid_mode = false, icon_provider = "mini" },
-	markdown = { enable = true },
-	typst = { enable = true },
-})
-require("markview.extras.checkboxes").setup()
-vim.keymap.set("n", "<leader>ct", "<cmd>CheckboxToggle<cr>", { desc = "Markview: Toggle Checkbox" })
+require("render-markdown").setup({ enabled = false })
+vim.keymap.set("n", "<leader>r", "<cmd>RenderMarkdown toggle<cr>", { desc = "Toggle Markdown Render" })
+vim.keymap.set("n", "<leader>ct", function()
+	local l = vim.api.nvim_get_current_line()
+	local n = l:find("%[ %]") and l:gsub("%[ %]", "[x]", 1) or l:gsub("%[[xX]%]", "[ ]", 1)
+	vim.api.nvim_set_current_line(n)
+end, { desc = "Toggle Checkbox" })

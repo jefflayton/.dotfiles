@@ -44,7 +44,7 @@ vim.pack.add({
 	gh("mfussenegger/nvim-lint"),
 	-- 33_notes
 	gh("preservim/vim-pencil"),
-	gh("OXY2DEV/markview.nvim"),
+	gh("MeanderingProgrammer/render-markdown.nvim"),
 	-- 34_dap
 	gh("mfussenegger/nvim-dap"),
 	gh("jbyuki/one-small-step-for-vimkind"),
