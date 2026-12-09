@@ -76,5 +76,4 @@ stylua = "2.6.0"
 "github:docker/docker-language-server" = "latest"
 
 [bootstrap.packages]
-"brew:orbstack" = "latest"
 "brew-cask:orbstack" = "latest"
