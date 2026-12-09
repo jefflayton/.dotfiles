@@ -155,6 +155,7 @@ manifest = "git"
 "brew:postgresql@15" = "latest"
 "brew:btop" = "latest"
 "brew-cask:amethyst" = "latest"
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
 
 # --- Login shell ------------------------------------------------------------
 
