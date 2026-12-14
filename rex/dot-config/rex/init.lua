@@ -3,6 +3,7 @@ require("move")
 require("files")
 require("floats")
 require("prs")
+require("tunnel")
 require("open")
 require("center")
 -- Machine-only files in local/ (gitignored): every *.lua there loads, in name order.
