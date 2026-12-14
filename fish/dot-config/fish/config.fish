@@ -84,3 +84,4 @@ test -r '/Users/jeffreylayton/.opam/opam-init/init.fish' && source '/Users/jeffr
 
 __cached_init rex rex completion fish
 __cached_init shifty shifty hook fish
+fish_add_path ~/.local/bin
