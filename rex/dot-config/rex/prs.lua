@@ -76,4 +76,4 @@ rex.action{
   end,
 }
 
-rex.bind("cmd+shift+p", "pr_open")
+rex.bind("leader/p", "pr_open")
