@@ -5,6 +5,7 @@ jj/dot-config/jj/repos
 git/dot-config/.gitignore.global.local
 rex/dot-config/rex/projects.json
 rex/dot-config/rex/local/
+gh-dash/dot-config/gh-dash/local/
 
 # Fish config
 # Ignore generated/plugin files by default

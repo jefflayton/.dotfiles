@@ -76,4 +76,49 @@ rex.action{
   end,
 }
 
-rex.bind("leader/p", "pr_open")
+-- pr_open is palette-only now; leader/p is pr_chain below.
+
+-- pr_chain: type refs (alias#N, org/repo#N, PR URL or stack URL, space separated) and review them back-to-back in tuicr.
+-- Aliases: ~/.config/gh-dash/local/pr-chain-aliases (see gh-dash/pr-chain.sh).
+rex.action{
+  name  = "pr_chain",
+  title = "Review PR Chain",
+  run   = function(ctx, args)
+    local text, why = rex.ui.input{
+      title = "Review PRs",
+      placeholder = "tma#622 tmw#154 org/repo/stack/573 ...",
+      confirm = "Review",
+    }
+    if text == nil then
+      if why == "cancelled" or why == "timeout" then return end
+      error(why, 0)
+    end
+    local cmd = { "/bin/sh", "-c", '"$HOME/.config/gh-dash/pr-chain.sh" "$@"; s=$?; [ $s -eq 0 ] || read -r _', "sh" }
+    for ref in text:gmatch("%S+") do cmd[#cmd + 1] = ref end
+    if #cmd == 4 then return end
+
+    -- Side pane (pr-card.sh) follows the chain through a state file that pr-chain.sh updates.
+    local state = (os.getenv("TMPDIR") or "/tmp/") .. "pr-chain-" .. os.time()
+    local env = { PR_CHAIN_STATE = state }
+    local node = rex.layout.block{
+      flavor  = "com.superlogical.terminal.shell",
+      options = { command = cmd, env = env },
+    }
+    node.block.label = "pr chain"
+    local r, err = rex.session.new_layer{ bounds = { 0.05, 0.05, 0.9, 0.9 }, focus = true, layout = node }
+    if err ~= nil then error(err, 0) end
+    local card = rex.layout.block{
+      flavor  = "com.superlogical.terminal.shell",
+      options = { command = { "/bin/sh", "-c", 'exec "$HOME/.config/gh-dash/pr-card.sh"' }, env = env },
+    }
+    card.block.label = "pr card"
+    local _, serr = rex.session.new_split{
+      anchor_id = r.block_ids[1], direction = "horizontal", side = "after", ratio = 0.72, layout = card,
+    }
+    if serr ~= nil then error(serr, 0) end
+    rex.exec({ "sleep", "0.2" })
+    rex.session.set_layer_state{ layer_id = r.layer_id, state = "normal", focus = true }
+  end,
+}
+
+rex.bind("leader/p", "pr_chain")

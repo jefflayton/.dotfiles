@@ -8,6 +8,7 @@ comment_vim = true              # vim modal editing in the review comment box
 relative_line_numbers = true    # show rendered-row distances in the diff gutter
 review_watch_interval_ms = 1000 # set to 0 to disable persisted-review polling
 single_file_view = true
+show_pr_checks = true           # CI check rollups in PR reviews
 
 [[comment_types]]
 id = "note"
