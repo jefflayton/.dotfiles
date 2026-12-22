@@ -13,7 +13,7 @@ duckdb = "latest"
 fd = "latest"
 fzf = "latest"
 gh = "latest"
-"github:agavra/tuicr" = "0.28.0"
+"github:agavra/tuicr" = "0.30.0"
 "github:neovim/neovim" = "latest"
 "github:ocaml/opam" = "latest"
 "github:vadimcn/vscode-lldb" = { version = "latest", bin_path = "extension/adapter" }

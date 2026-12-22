@@ -22,7 +22,11 @@ while :; do
     # Fit the rest of the pane: strip CRs and HTML comments (PR templates), wrap, cut with a marker.
     room=$(( $(tput lines) - $(wc -l <<<"$card") - 4 ))
     body=$(gh pr view "${cur#*#}" -R "${cur%#*}" --json body --jq .body 2>/dev/null | tr -d '\r' \
-      | perl -0pe 's/<!--.*?-->//gs' | cat -s | fold -s -w $(( $(tput cols) - 1 )))
+      | perl -0pe 's/<!--.*?-->//gs' | cat -s)
+    # Render markdown with glow when installed; otherwise plain wrapped text.
+    cols=$(( $(tput cols) - 1 ))
+    if command -v glow >/dev/null; then body=$(glow -s dark -w "$cols" - <<<"$body" | cat -s | sed '/./,$!d')
+    else body=$(fold -s -w "$cols" <<<"$body"); fi
     if [[ -z ${body//[[:space:]]/} ]]; then printf '\033[2m  none\033[0m\n'
     elif (( $(wc -l <<<"$body") > room )); then head -n "$room" <<<"$body"; printf '\033[2m… truncated\033[0m\n'
     else echo "$body"; fi
