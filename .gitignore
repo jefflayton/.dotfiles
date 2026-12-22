@@ -35,3 +35,6 @@ local.*
 nushell/dot-config/nushell/history.*
 nushell/dot-config/nushell/plugin.msgpackz
 nushell/dot-config/nushell/autoload/
+# Generated per machine by rex
+rex/dot-config/rex/ssh_config
+rex/dot-config/rex/terminfo-hosts
