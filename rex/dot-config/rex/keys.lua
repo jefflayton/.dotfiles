@@ -44,8 +44,7 @@ rex.bind("move/f", "pane.float")
 -- Floating terminal
 rex.bind("cmd+shift+f", "pane.new_floating")
 
--- Rename
-rex.bind("cmd+shift+e", "client.mode.enter", { name = "rename", once = true })
+-- Rename (entered with leader r)
 rex.bind("rename/t", "client.tab.rename")
 rex.bind("rename/s", "session.rename")
 rex.bind("rename/p", "pane.rename")
@@ -53,3 +52,4 @@ rex.bind("rename/p", "pane.rename")
 -- Leader: catch-all for misc one-shot binds (like nvim's <leader>)
 rex.bind("cmd+shift+space", "client.mode.enter", { name = "leader", once = true })
 rex.bind("leader/t", "tunnel")
+rex.bind("leader/r", "client.mode.enter", { name = "rename", once = true })

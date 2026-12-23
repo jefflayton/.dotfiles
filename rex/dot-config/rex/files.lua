@@ -84,4 +84,62 @@ rex.action{
 
 rex.bind("cmd+e", "files")
 
+-- Open Rex's file browser in a split to the right, at the focused terminal's directory.
+rex.action{
+  name  = "browse",
+  title = "Browse Files",
+  run   = function(ctx, args)
+    local _, err = rex.session.new_split{
+      anchor_id = ctx.block_id, direction = "horizontal", side = "after", focus = true,
+      layout = rex.layout.block{
+        flavor  = "com.superlogical.fs.browser",
+        options = { working_dir = focused_dir(ctx) },
+      },
+    }
+    if err ~= nil then error(err, 0) end
+  end,
+}
+rex.bind("cmd+shift+e", "browse")
+
+-- The focused file browser, else the first one in the active window.
+local function browser_id(ctx)
+  local v, first = rex.session.view{}, nil
+  for _, w in ipairs(v.windows or {}) do
+    if w.window_id == v.active_window_id then
+      for _, l in ipairs(w.layers or {}) do
+        for _, b in ipairs(l.blocks or {}) do
+          if b.flavor == "com.superlogical.fs.browser" then
+            if b.block_id == ctx.block_id then return b.block_id end
+            first = first or b.block_id
+          end
+        end
+      end
+    end
+  end
+  return first
+end
+
+-- Open the file selected in Rex's file browser in nvim, in a split to the right.
+rex.action{
+  name  = "edit_selected",
+  title = "Edit Selected File",
+  run   = function(ctx, args)
+    local browser = browser_id(ctx)
+    if browser == nil then error("No file browser in this tab", 0) end
+    local r, err = rex.block.call("com.superlogical.fs", "selected", { block_id = browser })
+    if err ~= nil then error(err, 0) end
+    local item = r.items and r.items[1]
+    if item == nil or item.kind == "directory" then error("Select a file first", 0) end
+    local _, split_err = rex.session.new_split{
+      anchor_id = browser, direction = "horizontal", side = "after", focus = true,
+      layout = rex.layout.block{
+        flavor  = "com.superlogical.terminal.shell",
+        options = { command = { "nvim", "--", item.path }, cwd = item.path:match("^(.*)/") },
+      },
+    }
+    if split_err ~= nil then error(split_err, 0) end
+  end,
+}
+rex.bind("leader/e", "edit_selected")
+
 return { focused_dir = focused_dir }
