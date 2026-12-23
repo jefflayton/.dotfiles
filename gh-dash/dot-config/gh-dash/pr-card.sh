@@ -1,35 +1,45 @@
 #!/usr/bin/env bash
-# Side pane for pr-chain: shows description-adjacent facts tuicr lacks (labels, approvals, state) for the PR
-# pr-chain.sh is currently on. Follows $PR_CHAIN_STATE (a file holding "owner/repo#N", or "done").
+# PR card: the facts tuicr lacks (labels, approvals, state) and the description, rendered by rex/preview.
+# Usage: pr-card.sh owner/repo#N   shows one PR (gh-dash V)
+#        pr-card.sh                follows $PR_CHAIN_STATE, a file holding "owner/repo#N" or "done"
 set -u
-state=${PR_CHAIN_STATE:?}
-last=
-while :; do
-  cur=$(cat "$state" 2>/dev/null)
-  [[ $cur == done ]] && exit 0
-  if [[ -n $cur && $cur != "$last" ]]; then
-    last=$cur
-    card=$(printf '\033[2m%s\033[0m\n' "$cur"; gh pr view "${cur#*#}" -R "${cur%#*}" --json title,author,state,isDraft,labels,reviewDecision,latestReviews,reviewRequests,headRefName,baseRefName --jq '
-      def c($n; $s): "\u001b[\($n)m\($s)\u001b[0m";
-      c(1; .title), c(2; "\(.author.login)  \(.headRefName) → \(.baseRefName)"),
-      "\(.state)\(if .isDraft then " (draft)" else "" end)  \(c(1; .reviewDecision // "NO DECISION"))", "",
-      c(1; "Labels"), (if (.labels|length)==0 then c(2; "  none") else (.labels[] | "  \(.name)") end), "",
-      c(1; "Reviews"), (if (.latestReviews|length)==0 then c(2; "  none") else (.latestReviews[] |
-        "  \(if .state=="APPROVED" then c(32; "✓") elif .state=="CHANGES_REQUESTED" then c(31; "✗") else c(33; "•") end) \(.author.login) \(c(2; .state|ascii_downcase))") end), "",
-      c(1; "Requested"), (if (.reviewRequests|length)==0 then c(2; "  none") else (.reviewRequests[] | "  \(.login // .name)") end)
-    ' 2>/dev/null || echo 'could not load PR')
-    printf '\033[2J\033[H%s\n\n\033[1mDescription\033[0m\n' "$card"
-    # Fit the rest of the pane: strip CRs and HTML comments (PR templates), wrap, cut with a marker.
-    room=$(( $(tput lines) - $(wc -l <<<"$card") - 4 ))
-    body=$(gh pr view "${cur#*#}" -R "${cur%#*}" --json body --jq .body 2>/dev/null | tr -d '\r' \
-      | perl -0pe 's/<!--.*?-->//gs' | cat -s)
-    # Render markdown with glow when installed; otherwise plain wrapped text.
-    cols=$(( $(tput cols) - 1 ))
-    if command -v glow >/dev/null; then body=$(glow -s dark -w "$cols" - <<<"$body" | cat -s | sed '/./,$!d')
-    else body=$(fold -s -w "$cols" <<<"$body"); fi
-    if [[ -z ${body//[[:space:]]/} ]]; then printf '\033[2m  none\033[0m\n'
-    elif (( $(wc -l <<<"$body") > room )); then head -n "$room" <<<"$body"; printf '\033[2m… truncated\033[0m\n'
-    else echo "$body"; fi
-  fi
-  sleep 0.5
-done
+ref=${1:-}
+[[ -n $ref ]] || : "${PR_CHAIN_STATE:?}"
+dir=$(mktemp -d -t pr-card) || exit 1
+card=$dir/card.md
+
+write_card() { # rename into place so the preview never reads half a file
+  gh pr view "${1#*#}" -R "${1%#*}" --json title,author,state,isDraft,labels,reviewDecision,latestReviews,reviewRequests,headRefName,baseRefName,body --jq '
+    def esc: gsub("(?<c>[\\\\`*_\\[\\]<>$~|#&])"; "\\\(.c)");
+    def tag($t; $s): "<\($t)>\($s)</\($t)>";
+    def list: if length == 0 then "none" else join(", ") end;
+    "# \(.title | esc)", "",
+    "'"$1"' by **\(.author.login | esc)**, `\(.headRefName)` → `\(.baseRefName)`", "",
+    "- **State:** \(.state | ascii_downcase)\(if .isDraft then " (draft)" else "" end), \(
+      if .reviewDecision == "APPROVED" then tag("good"; "approved")
+      elif .reviewDecision == "CHANGES_REQUESTED" then tag("bad"; "changes requested")
+      elif .reviewDecision == "REVIEW_REQUIRED" then tag("wait"; "review required")
+      else "no decision" end)",
+    "- **Labels:** \([.labels[] | "`\(.name)`"] | list)",
+    "- **Reviews:** \([.latestReviews[] | "\(if .state == "APPROVED" then tag("good"; "✓") elif .state == "CHANGES_REQUESTED" then tag("bad"; "✗") else tag("wait"; "•") end) \(.author.login | esc) (\(.state | ascii_downcase | gsub("_"; " ")))"] | list)",
+    "- **Requested:** \([.reviewRequests[] | .login // .name | esc] | list)",
+    "", "---", "",
+    (.body | gsub("\r"; "") | if test("\\S") then . else "*No description.*" end)
+  ' > "$dir/new" 2>/dev/null || echo "Could not load $1" > "$dir/new"
+  mv "$dir/new" "$card"
+}
+
+echo 'Loading…' > "$card"
+# exec below keeps this PID, so $$ is the preview: stop when it exits, and stop it when the chain ends.
+(
+  last=
+  while kill -0 $$ 2>/dev/null; do
+    cur=${ref:-$(cat "$PR_CHAIN_STATE" 2>/dev/null)}
+    [[ $cur == done ]] && break
+    if [[ -n $cur && $cur != "$last" ]]; then last=$cur; write_card "$cur"; fi
+    sleep 0.5
+  done
+  rm -rf "${dir:?}"
+  kill $$ 2>/dev/null
+) &
+exec node "$HOME/.config/rex/preview/preview.mjs" "$card" --card

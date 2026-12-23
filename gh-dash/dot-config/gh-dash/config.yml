@@ -86,6 +86,9 @@ keybindings:
     - key: R
       name: review in tuicr
       command: tuicr pr {{.RepoName}}#{{.PrNumber}}
+    - key: V
+      name: view rendered description
+      command: ~/.config/gh-dash/pr-card.sh {{.RepoName}}#{{.PrNumber}}
     - key: S
       name: review stack in tuicr
       command: ~/.config/gh-dash/stack-review.sh {{.RepoName}} {{.PrNumber}}

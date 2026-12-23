@@ -1,5 +1,6 @@
 // Markdown page with GitHub's layout and the terminal's colors, for preview.mjs. 1pt = 1 CSS px.
-// Inputs: file and root (absolute), width and slice (pt), colors (JSON: fg, bg, red, green, ... as hex).
+// Inputs: file and root (absolute), width and slice (pt), colors (JSON: fg, bg, red, green, ... as hex),
+// local ("0" when image paths don't point at local files).
 #import "@preview/cmarker:0.1.10"
 #import "@preview/mitex:0.2.8": mitex
 
@@ -99,7 +100,7 @@
 
 #let img(src, alt: none, ..size) = {
   // Typst can't fetch URLs, so remote images show their alt text.
-  if type(src) == str and src.contains(regex("^([a-z]+:|//)")) {
+  if type(src) == str and (sys.inputs.local == "0" or src.contains(regex("^([a-z]+:|//)"))) {
     return box(stroke: 1pt + col("border"), radius: 6pt, inset: (x: 6pt), outset: (y: 3pt), text(fill: col("muted"), if alt in (none, "", []) { "image" } else { alt }))
   }
   if type(src) == str {
@@ -146,6 +147,9 @@
       attrs.at("src", default: "data:"), alt: attrs.at("alt", default: none),
       width: dim(attrs.at("width", default: "")), height: dim(attrs.at("height", default: "")),
     )),
+    good: (_, body) => text(fill: col("tip"), body),
+    bad: (_, body) => text(fill: col("caution"), body),
+    wait: (_, body) => text(fill: col("warning"), body),
     p: aligned,
     div: aligned,
     kbd: (_, body) => box(fill: col("subtle"), stroke: 1pt + col("border"), radius: 6pt, inset: (x: 5pt), outset: (y: 2pt), text(size: 12pt, body)),

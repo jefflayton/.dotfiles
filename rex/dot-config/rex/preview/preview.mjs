@@ -1,12 +1,16 @@
 // Live preview of a .md or .typ file in a terminal pane: typst renders PNGs, kitty graphics shows them.
-// Usage: node preview.mjs FILE. Updates on save (of the file or anything it includes).
+// Usage: node preview.mjs FILE [--card]. Updates on save (of the file or anything it includes).
+// --card: FILE is generated from a PR (gh-dash/pr-card.sh), so its image paths aren't local files,
+//   a new version starts at the top, and one that won't compile is shown as plain text.
 // Keys: j/k, arrows or wheel; d/u or space half a page; g/G top/bottom; q quits.
 import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { stripVTControlCharacters } from 'node:util'
 
 const file = fs.realpathSync(process.argv[2])
+const card = process.argv[3] === '--card'
 const typ = file.endsWith('.typ')
 const template = path.join(import.meta.dirname, 'github.typ')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'))
@@ -53,7 +57,7 @@ async function compile() {
   const args = typ
     ? ['--root', root, '--ppi', String(typPpi), file]
     : ['--root', '/', '--ppi', String(72 * scale),
-        '--input', `file=${file}`, '--input', `root=${root}`, '--input', `colors=${JSON.stringify(colors)}`,
+        '--input', `file=${file}`, '--input', `root=${root}`, '--input', `local=${card ? 0 : 1}`, '--input', `colors=${JSON.stringify(colors)}`,
         '--input', `width=${pane.w / scale}`, '--input', `slice=${Math.floor(MAX_PX / scale)}`, template]
   const before = Date.now()
   const err = await typst(['--deps', deps, ...args, path.join(dir, '{0p}.png')])
@@ -125,7 +129,8 @@ function draw(old = []) {
   if (error) {
     pages.forEach(drop)
     dirty = true
-    out(`\x1b[2J\x1b[H\x1b[31m${error.trim().replace(/\n/g, '\r\n')}\x1b[0m`)
+    const plain = card ? stripVTControlCharacters(fs.readFileSync(file, 'utf8')).split('\n').slice(0, process.stdout.rows - 4).join('\n') : ''
+    out(`\x1b[2J\x1b[H${plain}\n\x1b[31m${error.trim()}\x1b[0m`.replace(/\n/g, '\r\n'))
     return
   }
   out('\x1b[?2026h')
@@ -148,6 +153,10 @@ function draw(old = []) {
 function quit() {
   out('\x1b_Ga=d,d=A,q=2\x1b\\\x1b[?2031l\x1b[?1006l\x1b[?1000l\x1b[?25h\x1b[?1049l')
   fs.rmSync(tmp, { recursive: true, force: true })
+  if (card) {
+    // Rex kills pr-card.sh's loop with the pane, so clean up here. rmdir only removes an empty folder.
+    try { fs.rmSync(file, { force: true }); fs.rmdirSync(path.dirname(file)) } catch {}
+  }
   process.exit()
 }
 
@@ -184,7 +193,9 @@ process.stdin.setRawMode(true).setEncoding('utf8').on('data', (chunk) => {
 process.stdout.on('resize', ask)
 for (const sig of ['SIGTERM', 'SIGHUP']) process.on(sig, quit)
 setInterval(() => {
-  if (!running && [...watched].some(([p, m]) => mtime(p) !== m)) refresh()
+  if (running || ![...watched].some(([p, m]) => mtime(p) !== m)) return
+  if (card) scroll = 0
+  refresh()
 }, 200)
 
 out('\x1b[?1049h\x1b[?25l\x1b[2J\x1b[?1000h\x1b[?1006h\x1b[?2031h')
