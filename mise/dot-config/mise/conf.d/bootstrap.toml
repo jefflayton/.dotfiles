@@ -155,6 +155,7 @@ manifest = "git"
 "brew:supabase/tap/supabase" = "latest"
 "brew:postgresql@15" = "latest"
 "brew:btop" = "latest"
+"brew:imagemagick" = "latest" # nvim image previews (snacks.image)
 "brew-cask:font-jetbrains-mono-nerd-font" = "latest"
 
 # --- Login shell ------------------------------------------------------------

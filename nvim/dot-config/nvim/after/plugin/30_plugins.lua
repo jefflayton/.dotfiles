@@ -83,6 +83,10 @@ vim.keymap.set("n", "<c-b>u", "<cmd>DBUIToggle<cr>", { desc = "DB: Toggle UI" })
 vim.keymap.set("n", "<c-b>f", "<cmd>DBUIFindBuffer<cr>", { desc = "DB: Find Buffer" })
 vim.keymap.set("n", "<leader>le", "<cmd>Dotenv<cr>", { desc = "Dotenv: Load" })
 
+-- Rex uses Ghostty's engine, but snacks doesn't know it by name and would turn images off.
+if vim.env.TERM_PROGRAM == "rex" then
+	vim.env.SNACKS_GHOSTTY = "1"
+end
 require("snacks").setup({
 	image = {
 		enabled = true,

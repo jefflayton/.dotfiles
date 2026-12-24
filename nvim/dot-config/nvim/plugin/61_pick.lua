@@ -31,6 +31,7 @@ fzf.setup({
 	},
 	files = {
 		fd_opts = fd_opts,
+		previewer = "builtin", -- bat can't show images; this one uses snacks.image
 	},
 })
 

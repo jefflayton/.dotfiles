@@ -41,6 +41,9 @@ local center_window = function(win_id)
 	end
 	local config = vim.api.nvim_win_get_config(win_id)
 	config.col = math.max(col, 0)
+	if vim.b[vim.api.nvim_win_get_buf(win_id)].is_image then
+		config.height = math.floor(vim.o.lines * 0.7) -- an image has no lines to size the window by
+	end
 	vim.api.nvim_win_set_config(win_id, config)
 end
 
@@ -120,5 +123,52 @@ vim.api.nvim_create_autocmd("User", {
 		map_split(buf_id, "<C-v>", "belowright vertical")
 		vim.keymap.set("n", "gX", ui_open, { buffer = buf_id, desc = "OS open" })
 		vim.keymap.set("n", "g~", set_cwd, { buffer = buf_id, desc = "Set cwd" })
+	end,
+})
+
+-- Show images in the preview column instead of "-Non-text-file-".
+local images = {} -- buf_id -> snacks placement
+vim.api.nvim_create_autocmd("User", {
+	pattern = "MiniFilesBufferUpdate",
+	callback = function(args)
+		local buf_id = args.data.buf_id
+		local path = vim.api.nvim_buf_get_name(buf_id):match("^minifiles://%d+/(.*)$")
+		local image = (_G.Snacks or {}).image
+		if path == nil or image == nil or not image.supports_file(path) then
+			return
+		end
+		-- supports_terminal() blocks until detection has finished, so only call it in here.
+		image.terminal.detect(function()
+			if vim.api.nvim_buf_is_valid(buf_id) and image.supports_terminal() then
+				image.placement.clean(buf_id)
+				vim.api.nvim_buf_set_lines(buf_id, 0, -1, false, {}) -- drop "-Non-text-file-"
+				local p = image.placement.new(buf_id, path, { conceal = true, auto_resize = true })
+				images[buf_id] = p
+				vim.b[buf_id].is_image = true
+				local win_id = vim.fn.bufwinid(buf_id)
+				if win_id ~= -1 then
+					center_window(win_id)
+				end
+				-- snacks locks the buffer, but mini.files rewrites it on every refresh.
+				local show_error = p.error
+				p.error = function(self)
+					show_error(self)
+					vim.bo[buf_id].modifiable = true
+				end
+				vim.bo[buf_id].modifiable = true
+			end
+		end)
+	end,
+})
+
+-- mini.files swaps buffers without autocommands, so snacks hides an image once and never shows it again.
+vim.api.nvim_create_autocmd("User", {
+	pattern = "MiniFilesWindowUpdate",
+	callback = function(args)
+		local p = images[args.data.buf_id]
+		if p and not p.closed then
+			p.hidden = false
+			p:update()
+		end
 	end,
 })
