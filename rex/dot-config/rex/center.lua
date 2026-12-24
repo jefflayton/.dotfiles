@@ -19,12 +19,16 @@ local SIDES = {
 	before = { cmd = "gh dash", procs = { gh = true, ["gh-dash"] = true } },
 	after = { cmd = "btop", procs = { btop = true } },
 }
+-- btop refuses to draw below 80 columns; the rest is what the pane's own padding takes.
+local BTOP_COLS = 80 + 4
+-- The center keeps at least this much of the tab. If btop can't fit beside that, it isn't opened.
+local MIN_CENTER = 0.4
 
--- Front Rex window's width and sidebar (from Rex's saved UI state), in points.
+-- Front Rex window's width, and the sidebar's state from Rex's saved UI state.
 local GEOMETRY_JS = [[
 ObjC.import("CoreGraphics")
 const d = $.NSUserDefaults.alloc.initWithSuiteName("com.superlogical.rex")
-const side = d.boolForKey("Workspace.sidebarCollapsed") ? 0 : d.doubleForKey("Workspace.sidebarWidth")
+const collapsed = d.boolForKey("Workspace.sidebarCollapsed")
 const pos = ObjC.unwrap(d.stringForKey("Workspace.sidebarPosition")) || "left"
 const l = ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements, 0))
 let w = 0
@@ -36,15 +40,38 @@ for (let i = 0; i < l.count; i++) {
     break
   }
 }
-`${w} ${side} ${pos}`
+`${w} ${collapsed} ${pos}`
 ]]
 
-local function geometry()
+-- The tab's width in columns and pixels, scaled up from the first terminal that knows its size.
+local function tab_size(node)
+	if node.split then
+		local cols, px = tab_size(node.split.before)
+		if cols then
+			return cols, px
+		end
+		return tab_size(node.split.after)
+	end
+	local ok, size = pcall(rex.block.call, terminal, "size", { block_id = node.block_id })
+	if ok and size and (size.columns or 0) > 0 then
+		local cols = size.columns / node.rect[3]
+		return cols, cols * (size.cell_width_px or 0)
+	end
+end
+
+-- Window width, sidebar width (both in points) and sidebar position.
+local function geometry(tab_px)
 	local r = rex.exec({ "osascript", "-l", "JavaScript", "-e", GEOMETRY_JS })
-	local w, side, pos = (r and r.ok and r.stdout or ""):match("(%S+) (%S+) (%S+)")
-	w, side = tonumber(w) or 0, tonumber(side) or 0
-	if w <= side then
+	local w, collapsed, pos = (r and r.ok and r.stdout or ""):match("(%S+) (%S+) (%S+)")
+	w = tonumber(w) or 0
+	if w <= 0 then
 		return nil
+	end
+	-- Rex doesn't save the sidebar's width: it's what the tab leaves of the window.
+	-- Wider than the window means Retina pixels, two per point.
+	local side = 0
+	if collapsed == "false" and (tab_px or 0) > 0 then
+		side = math.max(0, w - (tab_px > w and tab_px / 2 or tab_px))
 	end
 	return w, side, pos
 end
@@ -147,7 +174,8 @@ rex.action({
 			return
 		end
 
-		local w, side, pos = geometry()
+		local cols, tab_px = tab_size(layer.layout)
+		local w, side, pos = geometry(tab_px)
 		local small = w ~= nil and w < SMALL
 		local l, r
 		if small then
@@ -157,6 +185,12 @@ rex.action({
 		else
 			l = (1 - WIDTH) / 2
 			r = l
+		end
+		if r then
+			r = cols and math.max(r, BTOP_COLS / cols)
+			if r and 1 - l - r < MIN_CENTER then
+				r = nil
+			end
 		end
 
 		local root = layer.layout.split and layer.layout.split.split_id or layer.layout.block_id
