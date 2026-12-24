@@ -99,7 +99,7 @@ rex.action{
     if err ~= nil then error(err, 0) end
   end,
 }
-rex.bind("cmd+shift+e", "browse")
+rex.bind("leader/e", "browse")
 
 -- The focused file browser, else the first one in the active window.
 local function browser_id(ctx)
@@ -140,6 +140,6 @@ rex.action{
     if split_err ~= nil then error(split_err, 0) end
   end,
 }
-rex.bind("leader/e", "edit_selected")
+rex.bind("leader/o", "edit_selected")
 
 return { focused_dir = focused_dir }
