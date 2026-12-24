@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # PR card: the facts tuicr lacks (labels, approvals, state) and the description, rendered by rex/preview.
-# Usage: pr-card.sh owner/repo#N   shows one PR (gh-dash V)
-#        pr-card.sh                follows $PR_CHAIN_STATE, a file holding "owner/repo#N" or "done"
+# Follows $PR_CHAIN_STATE, a file holding "owner/repo#N" or "done".
 set -u
-ref=${1:-}
-[[ -n $ref ]] || : "${PR_CHAIN_STATE:?}"
+state=${PR_CHAIN_STATE:?}
 dir=$(mktemp -d -t pr-card) || exit 1
 card=$dir/card.md
 
@@ -34,7 +32,7 @@ echo 'Loading…' > "$card"
 (
   last=
   while kill -0 $$ 2>/dev/null; do
-    cur=${ref:-$(cat "$PR_CHAIN_STATE" 2>/dev/null)}
+    cur=$(cat "$state" 2>/dev/null)
     [[ $cur == done ]] && break
     if [[ -n $cur && $cur != "$last" ]]; then last=$cur; write_card "$cur"; fi
     sleep 0.5

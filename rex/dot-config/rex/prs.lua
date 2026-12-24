@@ -80,15 +80,20 @@ rex.action{
 
 -- pr_chain: type refs (alias#N, org/repo#N, PR URL or stack URL, space separated) and review them back-to-back in tuicr.
 -- Aliases: ~/.config/gh-dash/local/pr-chain-aliases (see gh-dash/pr-chain.sh).
+-- Pass refs to skip the prompt (gh-dash V does).
 rex.action{
   name  = "pr_chain",
   title = "Review PR Chain",
+  args  = { refs = "string?" },
   run   = function(ctx, args)
-    local text, why = rex.ui.input{
-      title = "Review PRs",
-      placeholder = "tma#622 tmw#154 org/repo/stack/573 ...",
-      confirm = "Review",
-    }
+    local text, why = args.refs, nil
+    if text == nil then
+      text, why = rex.ui.input{
+        title = "Review PRs",
+        placeholder = "tma#622 tmw#154 org/repo/stack/573 ...",
+        confirm = "Review",
+      }
+    end
     if text == nil then
       if why == "cancelled" or why == "timeout" then return end
       error(why, 0)
