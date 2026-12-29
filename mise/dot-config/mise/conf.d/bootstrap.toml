@@ -139,6 +139,7 @@ manifest = "git"
 # in, and keys only this machine has stay out of the repo. Arrays (hooks,
 # permission lists) are replaced whole by the shared value, not appended.
 [dotfiles]
+"~/.claude/CLAUDE.md" = { source = "~/.dotfiles/claude/dot-claude/CLAUDE.md", mode = "symlink" }
 "~/.claude/statusline.sh" = { source = "~/.dotfiles/claude/dot-claude/statusline.sh", mode = "symlink" }
 "~/.claude/stop-check.sh" = { source = "~/.dotfiles/claude/dot-claude/stop-check.sh", mode = "symlink" } # Stop hook; test: claude/stop-check-test.sh
 "~/.claude/themes" = { source = "~/.dotfiles/claude/dot-claude/themes", mode = "symlink" }
