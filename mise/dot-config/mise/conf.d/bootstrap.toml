@@ -140,6 +140,7 @@ manifest = "git"
 # permission lists) are replaced whole by the shared value, not appended.
 [dotfiles]
 "~/.claude/statusline.sh" = { source = "~/.dotfiles/claude/dot-claude/statusline.sh", mode = "symlink" }
+"~/.claude/stop-check.sh" = { source = "~/.dotfiles/claude/dot-claude/stop-check.sh", mode = "symlink" } # Stop hook; test: claude/stop-check-test.sh
 "~/.claude/themes" = { source = "~/.dotfiles/claude/dot-claude/themes", mode = "symlink" }
 "~/.claude/.ponytail-band" = { source = "~/.dotfiles/claude/dot-claude/ponytail-band", mode = "symlink" } # hides the ponytail band
 "~/.claude/settings.json/shared" = { source = "~/.dotfiles/claude/settings.json", merge = true }

@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "hk agent stop-hook --target claude-code --timeout 570",
+            "command": "bash \"$HOME/.claude/stop-check.sh\"",
             "timeout": 600
           }
         ]
