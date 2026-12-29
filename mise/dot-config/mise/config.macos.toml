@@ -7,7 +7,6 @@
 [bootstrap.packages]
 "brew:fish" = "latest"
 "brew:mise" = "latest"
-"brew:neovim" = "latest"
 "brew:supabase/tap/supabase" = "latest"
 "brew:postgresql@15" = "latest"
 "brew:btop" = "latest"
