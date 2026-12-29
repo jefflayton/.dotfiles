@@ -18,8 +18,33 @@ vim.o.mouse = "a"
 -- Over ssh (e.g. rex remotes), sync clipboard to the local machine via OSC 52.
 -- Paste reads from the unnamed register since terminals rarely answer OSC 52 queries.
 -- Locally, leave vim.g.clipboard unset so nvim uses pbcopy/pbpaste.
-if vim.env.SSH_CONNECTION or vim.env.SSH_TTY then
+-- Rex remotes set no SSH_* vars, and their pbpaste fails (no GUI pasteboard), so detect that too.
+-- NVIM_REMOTE=1 forces it. ponytail: ~ms probe at startup, cache it if it ever matters.
+local function pasteboard_broken()
+  return vim.fn.executable("pbpaste") == 1 and vim.system({ "pbpaste" }):wait().code ~= 0
+end
+if vim.env.SSH_CONNECTION or vim.env.SSH_TTY or vim.env.NVIM_REMOTE or pasteboard_broken() then
+  -- Ask the terminal for the real clipboard (OSC 52 query). If it never answers, fall back to
+  -- the unnamed register, and stop asking so later pastes aren't delayed.
+  local no_reply = false
   local function paste()
+    if not no_reply then
+      local got
+      local id = vim.api.nvim_create_autocmd("TermResponse", {
+        callback = function(ev)
+          local enc = ev.data.sequence:match("\027%]52;%w*;([A-Za-z0-9+/=]*)")
+          if enc then
+            got = vim.base64.decode(enc)
+            return true
+          end
+        end,
+      })
+      vim.api.nvim_ui_send("\027]52;c;?\027\\")
+      vim.wait(500, function() return got ~= nil end)
+      pcall(vim.api.nvim_del_autocmd, id)
+      if got then return { vim.split(got, "\n"), "v" } end
+      no_reply = true
+    end
     return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
   end
   vim.g.clipboard = {
