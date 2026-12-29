@@ -1,7 +1,7 @@
 # macOS only; loaded by auto_env (miserc.toml).
 
 [tools]
-"github:tw93/Mole" = "latest"
+"github:tw93/Mole" = "V1.77.0"
 
 # Third-party taps resolve to github.com/<owner>/homebrew-<tap> on their own.
 [bootstrap.packages]
