@@ -19,7 +19,7 @@ fish/dot-config/fish/fish_variables
 !fish/dot-config/fish/fish_plugins
 !fish/dot-config/fish/conf.d/mise-activate.fish
 
-# Machine-only config, loaded by each tool's own include (see MIGRATION.md)
+# Machine-only config, loaded by each tool's own include (see README.md)
 local.*
 *.local
 *.local.*

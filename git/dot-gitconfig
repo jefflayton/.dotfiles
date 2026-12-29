@@ -12,8 +12,6 @@ diffFilter = delta --color-only
 [include]
 path = ~/.config/delta/delta.gitconfig
 
-[exclude]
-path = ~/.gitignore.global
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
