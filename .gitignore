@@ -11,7 +11,6 @@ gh-dash/dot-config/gh-dash/local/
 # Ignore generated/plugin files by default
 fish/dot-config/fish/completions/
 fish/dot-config/fish/conf.d/*
-fish/dot-config/fish/functions/
 fish/dot-config/fish/themes/
 fish/dot-config/fish/fish_variables
 
@@ -19,12 +18,6 @@ fish/dot-config/fish/fish_variables
 !fish/dot-config/fish/config.fish
 !fish/dot-config/fish/fish_plugins
 !fish/dot-config/fish/conf.d/mise-activate.fish
-!fish/dot-config/fish/functions/jp.fish
-!fish/dot-config/fish/functions/jc.fish
-!fish/dot-config/fish/functions/gwl.fish
-!fish/dot-config/fish/functions/claude-local.fish
-!fish/dot-config/fish/functions/claude-send.fish
-!fish/dot-config/fish/functions/localpkg.fish
 
 # Machine-only config, loaded by each tool's own include (see MIGRATION.md)
 local.*
