@@ -1,0 +1,7 @@
+{
+  "name": "mise-npm-install",
+  "private": true,
+  "dependencies": {
+    "@azure/static-web-apps-cli": "2.1.0"
+  }
+}
