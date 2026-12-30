@@ -60,7 +60,7 @@ vim.keymap.set("n", "<leader>v", function()
 end, { desc = "Toggle Preview (Rex split)" })
 vim.api.nvim_create_autocmd("VimLeavePre", { callback = close_preview })
 
-vim.keymap.set("n", "<leader>c", function()
+vim.keymap.set("n", "<leader>t", function()
 	local l = vim.api.nvim_get_current_line()
 	local n = l:find("%[ %]") and l:gsub("%[ %]", "[x]", 1) or l:gsub("%[[xX]%]", "[ ]", 1)
 	vim.api.nvim_set_current_line(n)
