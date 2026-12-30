@@ -68,6 +68,16 @@ functions -q _omp_enter_key_handler; and begin
     end
 end
 
+# Repo aliases: `tma` goes to that repo under ~/dev. Same file as `prc tma#622` and rex/project.lua.
+set -l aliases ~/.config/gh-dash/local/pr-chain-aliases
+if test -f $aliases
+    string match -rg '^([\w-]+)\s*=\s*[\w.-]+/([\w.-]+)\s*$' <$aliases | while read -l name; and read -l repo
+        function $name --inherit-variable repo --description "cd to $repo"
+            cd ~/dev/*/$repo
+        end
+    end
+end
+
 # Android Studio
 set -gx ANDROID_HOME "$HOME/Library/Android/sdk"
 fish_add_path -U "$ANDROID_HOME/emulator"
