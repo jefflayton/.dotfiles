@@ -43,6 +43,8 @@ Untested shortcut for steps 2–3:
 | add a tool to this machine only | `mise use -p ~/.config/mise/config.local.toml <tool>` |
 | find undeclared Homebrew packages | `mise bootstrap packages prune --manager brew --dry-run` |
 | see what differs | `mise dot status`, `mise dot diff`, `mise bootstrap status` |
+| open a project (Rex session with a tab per repo, optional ticket) | cmd+shift+space then `w`; projects are in `~/.config/rex/local/projects.lua` |
+| add a repo alias (`tma` to cd, `prc tma#622`, project tabs) | `~/.config/gh-dash/local/pr-chain-aliases` |
 | add an alias for both shells | `fish/dot-config/fish/aliases.fish`; nu picks it up on its next start |
 | change **Rex Open** / **Rex DuckDB** (open files from Finder in a Rex nvim tab; DuckDB also runs `:DuckQuery`) | edit `rex/dot-config/rex/rex-open.sh`. Only if the `rex-open.js` stub changes: `rex/build-apps.sh` and commit both apps; `~/Applications` links to them. `rex/csv-default.sh` makes Rex DuckDB the .csv app again after Excel takes it |
 

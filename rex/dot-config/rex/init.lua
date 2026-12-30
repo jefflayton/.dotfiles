@@ -5,6 +5,7 @@ require("floats")
 require("prs")
 require("tunnel")
 require("open")
+require("project")
 require("center")
 -- Machine-only files in local/ (gitignored): every *.lua there loads, in name order.
 local dir = os.getenv("HOME") .. "/.config/rex/local"
