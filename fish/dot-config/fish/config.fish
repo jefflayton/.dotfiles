@@ -24,6 +24,10 @@ fish_default_key_bindings -M insert
 fish_vi_key_bindings --no-erase insert
 bind -M insert -m default 'KJ' cancel repaint-mode
 bind -M visual -m default 'KJ' cancel repaint-mode
+# Edit the command in nvim, like Claude's ctrl-g (:wq keeps the edit, :cq drops it)
+for mode in default insert visual
+    bind -M $mode ctrl-g edit_command_buffer
+end
 
 # mise is activated by conf.d/mise-activate.fish
 # A broken project mise.toml makes hook-env fail; fall back to global tools
