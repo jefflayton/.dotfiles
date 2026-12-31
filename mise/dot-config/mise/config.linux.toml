@@ -1,0 +1,38 @@
+# Linux only (Debian); loaded by auto_env (miserc.toml).
+# neovim comes from [tools] in config.toml.
+
+[bootstrap]
+# The shared list in conf.d/bootstrap.toml without "rex": Rex keeps its own
+# generated files in ~/.config/rex here, and ~/.ssh/config includes one of them.
+dotfile_groups = [
+  "bat",
+  "btop",
+  "delta",
+  "fish",
+  "gh-dash",
+  "ghostty",
+  "git",
+  "godot",
+  "jj",
+  "mise",
+  "nushell",
+  "nvim",
+  "ohmyposh",
+  "pitchfork",
+  "ripgrep",
+  "tmux",
+  "tuicr",
+  "yazi",
+]
+
+[bootstrap.packages]
+"apt:build-essential" = "latest" # C compiler for nvim's treesitter parsers
+"apt:fish" = "latest"
+"apt:btop" = "latest"
+"apt:imagemagick" = "latest" # nvim image previews (snacks.image)
+"apt:wl-clipboard" = "latest" # nvim clipboard on Wayland
+"apt:git-lfs" = "latest" # filters in ~/.gitconfig
+"apt:uuid-runtime" = "latest" # uuidgen, used by config.fish
+
+[bootstrap.user]
+login_shell = "/usr/bin/fish"

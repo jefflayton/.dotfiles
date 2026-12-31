@@ -1,0 +1,23 @@
+# macOS only; loaded by auto_env (miserc.toml).
+
+[tools]
+"github:tw93/Mole" = "latest"
+
+# Third-party taps resolve to github.com/<owner>/homebrew-<tap> on their own.
+[bootstrap.packages]
+"brew:fish" = "latest"
+"brew:mise" = "latest"
+"brew:neovim" = "latest"
+"brew:supabase/tap/supabase" = "latest"
+"brew:postgresql@15" = "latest"
+"brew:btop" = "latest"
+"brew:imagemagick" = "latest" # nvim image previews (snacks.image)
+"brew-cask:orbstack" = "latest"
+
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/fish" # mise needs a full path; brew's fish on Apple silicon
+
+# Both built from rex/dot-config/rex/rex-open.js (rebuild command in README).
+[dotfiles]
+"~/Applications/Rex Open.app" = { source = "~/.dotfiles/rex/Rex Open.app", mode = "symlink" }
+"~/Applications/Rex DuckDB.app" = { source = "~/.dotfiles/rex/Rex DuckDB.app", mode = "symlink" }

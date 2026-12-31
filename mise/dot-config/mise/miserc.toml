@@ -1,0 +1,3 @@
+# Read before any other mise config. Loads config.<os>.toml for the current OS
+# (config.macos.toml, config.linux.toml) on top of config.toml and conf.d/.
+auto_env = true

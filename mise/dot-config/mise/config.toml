@@ -53,9 +53,8 @@ zig = "latest"
 zls = "latest"
 zoxide = "latest"
 tmux = "latest"
-"github:tw93/Mole" = "latest"
-fnox = "latest"
-age = "latest"
+fnox = "1.54.0"
+age = "1.4.0"
 hk = "latest"
 pandoc = "latest"
 prek = "latest"
@@ -74,6 +73,3 @@ nushell = "latest"
 "npm:typescript" = ["7.0.2", "6.0.3"]
 stylua = "2.6.0"
 "github:docker/docker-language-server" = "latest"
-
-[bootstrap.packages]
-"brew-cask:orbstack" = "latest"

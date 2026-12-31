@@ -1,5 +1,7 @@
 # Machine setup: `mise bootstrap` (preview with `--dry-run`).
 # Replaces GNU stow (dotfile groups below) and brew/Brewfile ([bootstrap.packages]).
+# Shared by every machine. Packages, login shell and anything else specific to one OS
+# are in ../config.macos.toml and ../config.linux.toml (auto_env in ../miserc.toml).
 # Tools stay in ../config.toml [tools]; `mise bootstrap` installs them last.
 
 [settings]
@@ -141,24 +143,8 @@ manifest = "git"
 "~/.claude/themes" = { source = "~/.dotfiles/claude/dot-claude/themes", mode = "symlink" }
 "~/.claude/.ponytail-band" = { source = "~/.dotfiles/claude/dot-claude/ponytail-band", mode = "symlink" } # hides the ponytail band
 "~/.claude/settings.json/shared" = { source = "~/.dotfiles/claude/settings.json", merge = true }
-# Both built from rex/dot-config/rex/rex-open.js (rebuild command in README).
-"~/Applications/Rex Open.app" = { source = "~/.dotfiles/rex/Rex Open.app", mode = "symlink" }
-"~/Applications/Rex DuckDB.app" = { source = "~/.dotfiles/rex/Rex DuckDB.app", mode = "symlink" }
 
-# --- Packages (was brew/Brewfile) -------------------------------------------
-# Third-party taps resolve to github.com/<owner>/homebrew-<tap> on their own.
+# --- Packages ---------------------------------------------------------------
 
 [bootstrap.packages]
-"brew:fish" = "latest"
-"brew:mise" = "latest"
-"brew:neovim" = "latest"
-"brew:supabase/tap/supabase" = "latest"
-"brew:postgresql@15" = "latest"
-"brew:btop" = "latest"
-"brew:imagemagick" = "latest" # nvim image previews (snacks.image)
-"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
-
-# --- Login shell ------------------------------------------------------------
-
-[bootstrap.user]
-login_shell = "/opt/homebrew/bin/fish" # mise needs a full path; brew's fish on Apple silicon
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest" # font casks work on Linux too

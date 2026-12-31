@@ -1,11 +1,12 @@
 # dotfiles
 
-Managed by `mise bootstrap`: dotfiles, Homebrew packages, the login shell and tools.
+Managed by `mise bootstrap`: dotfiles, system packages, the login shell and tools.
 Config: `mise/dot-config/mise/conf.d/bootstrap.toml` (tools stay in `mise/dot-config/mise/config.toml`).
+OS-specific parts (packages, login shell, a few tools and links) are in `config.macos.toml` and `config.linux.toml` next to it; `miserc.toml` turns on `auto_env`, which loads the right one.
 
 ## New machine
 
-1. Install Homebrew, then `brew install mise git`.
+1. macOS: install Homebrew, then `brew install mise git`. Debian: `sudo apt install git gh curl`, then `curl https://mise.run | sh`.
 2. `git clone <this repo> ~/.dotfiles`. `dotfiles.root` expects this path.
 3. Link mise's config by hand. This is the one bootstrap step mise can't do for itself:
    ```sh
@@ -13,6 +14,8 @@ Config: `mise/dot-config/mise/conf.d/bootstrap.toml` (tools stay in `mise/dot-co
    ```
 4. `cd ~ && mise bootstrap --dry-run`, then `mise bootstrap`. It runs packages, then dotfiles, then the login shell (fish), then tools.
 5. Open a new login session so the shell change takes effect.
+
+On Debian, first move an existing `~/.gitconfig` to `~/.gitconfig.local` (the shared one includes it). The `rex` group is left out there, because Rex writes its own files to `~/.config/rex`.
 
 Untested shortcut for steps 2–3:
 `mise bootstrap --from <url> --from-dir ~/.dotfiles --config-dir mise/dot-config/mise`
@@ -56,7 +59,7 @@ fish is the login shell. Run `nu` from fish to switch, and `exit` to go back.
 - `~/.config/<app>` groups are whole-directory symlinks. Files that apps generate land in the repo, and `.gitignore` keeps them out of git.
 - `git` and `godot` link file by file (`manifest = "git"`), so only tracked files are deployed.
 - mise's history and sync features (`mode = "track"`, `mise dot origin`) are not used. They keep a separate bare repo, and this git/jj repo already covers that.
-- `login_shell` is a full path (`/opt/homebrew/bin/fish`), which only fits Homebrew on Apple silicon.
+- `login_shell` is a full path, set per OS: `/opt/homebrew/bin/fish` (Homebrew on Apple silicon) or `/usr/bin/fish` (apt).
 
 ## Machine-only config
 
