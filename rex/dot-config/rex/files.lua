@@ -50,7 +50,7 @@ rex.action{
     -- nvim reads REX_* to run cd_pane on the origin pane when you press g~,
     -- and writes its cwd to NVIM_CWD_FILE on exit so the origin pane follows it.
     local block = sh_quote(ctx.block_id or "")
-    local script = 'f=$(mktemp -t nvim-cwd); '
+    local script = 'f=$(mktemp -t nvim-cwd.XXXXXX); '
       .. "REX_ORIGIN_BLOCK=" .. block .. " REX_BIN=" .. sh_quote(rex_bin)
       .. ' NVIM_CWD_FILE="$f" nvim \'+lua MiniFiles.open()\'; '
       .. sh_quote(rex_bin) .. " do cd_pane -s " .. ctx.session_id

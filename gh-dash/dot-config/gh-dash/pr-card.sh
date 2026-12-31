@@ -3,7 +3,7 @@
 # Follows $PR_CHAIN_STATE, a file holding "owner/repo#N" or "done".
 set -u
 state=${PR_CHAIN_STATE:?}
-dir=$(mktemp -d -t pr-card) || exit 1
+dir=$(mktemp -d -t pr-card.XXXXXX) || exit 1
 card=$dir/card.md
 
 write_card() { # rename into place so the preview never reads half a file

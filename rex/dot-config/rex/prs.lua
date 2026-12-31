@@ -39,7 +39,7 @@ rex.bind("cmd+shift+o", "prs")
 -- gh dash has no PR argument, so this runs it on a temp config whose only PR section is a search
 -- (the exact number ranks first, but the search is fuzzy, so a few neighbours may follow).
 local PR_SCRIPT = [[
-cfg=$(mktemp -t gh-dash) || exit 1
+cfg=$(mktemp -t gh-dash.XXXXXX) || exit 1
 awk -v f="$1" '/^prSections:/{print "prSections:\n  - title: PR\n    filters: \"" f "\""; skip=1; next} /^[A-Za-z]/{skip=0} !skip' \
   "${XDG_CONFIG_HOME:-$HOME/.config}/gh-dash/config.yml" > "$cfg"
 gh dash --config "$cfg"
