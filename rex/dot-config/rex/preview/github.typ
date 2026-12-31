@@ -50,6 +50,18 @@
 #show raw: set text(font: ("SF NS Mono", "Menlo", "DejaVu Sans Mono"), size: 13.6pt)
 #show raw.where(block: false): it => box(fill: col("code"), radius: 6pt, inset: (x: 5pt), outset: (y: 3pt), it)
 #show raw.where(block: true): it => block(fill: col("subtle"), radius: 6pt, inset: 16pt, width: 100%, it)
+// Imported here so pages without a diagram don't load the 15 MB plugin. One that won't parse stays a code block.
+#show raw.where(block: true, lang: "mermaid"): it => {
+  import "@preview/merman:0.7.0": mermaid-result
+  let result = mermaid-result(it.text, theme: "base", background: "transparent", site-config: (themeVariables: (
+    darkMode: luma(col("bg")).components().first() < 50%, background: c.bg, mainBkg: fade(13%), primaryColor: fade(13%),
+    primaryTextColor: c.fg, primaryBorderColor: c.muted, lineColor: c.muted, textColor: c.fg, edgeLabelBackground: c.bg,
+  )))
+  if not result.ok { return it }
+  let diagram = image.with(bytes(result.svg), format: "svg")
+  // An SVG px is 0.75pt, but here 1pt is a CSS px.
+  layout(size => align(center, diagram(width: calc.min(size.width, measure(diagram()).width / 0.75))))
+}
 #show heading: it => {
   let size = (32pt, 24pt, 20pt, 16pt, 14pt, 13.6pt).at(it.level - 1)
   let ruled = it.level <= 2
